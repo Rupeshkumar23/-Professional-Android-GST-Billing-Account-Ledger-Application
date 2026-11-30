@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">GST Ledger</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_new_bill">New Bill</string>
+    <string name="nav_ledger">Ledger</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_settings">Settings</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_view_pdf">View PDF invoice</string>
+    <string name="cd_share_pdf">Share PDF invoice</string>
+    <string name="cd_print_pdf">Print invoice</string>
+    <string name="cd_edit_bill">Edit bill</string>
+    <string name="cd_delete_bill">Delete bill</string>
+</resources>

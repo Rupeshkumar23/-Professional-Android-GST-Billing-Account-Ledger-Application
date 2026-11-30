@@ -1,0 +1,6 @@
+{
+  "name": "GST Ledger",
+  "description": "Offline Android GST Billing and Account Ledger app with Tamil and English support, Room persistence, Excel import/export, and PDF invoice generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
