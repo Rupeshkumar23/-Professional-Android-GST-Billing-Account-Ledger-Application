@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GST Ledger — Download Android App</title>
+  <style>
+    :root {
+      --primary: #155eef;
+      --primary-dark: #0e44b5;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #0a2e7a;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.2;
+    }
+    p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      transition: background 0.15s ease;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .steps {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .steps ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    .steps li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">Android App • v1.1 (Offline)</span>
+    <h1>GST Ledger</h1>
+    <p>
+      Offline GST Billing &amp; Account Ledger app with Tamil &amp; English support,
+      Excel (.xlsx) import/export, PDF invoice printing, and daily/account reports.
+    </p>
+    <a class="btn" href="./gst-ledger.apk" download="GST-Ledger-v1.1.apk">
+      Download APK (v1.1)
+    </a>
+    <div class="steps">
+      <strong>How to install or update on Android:</strong>
+      <ol>
+        <li>Tap <strong>Download APK</strong> above on your phone.</li>
+        <li>Open the downloaded <code>GST-Ledger-v1.1.apk</code> file.</li>
+        <li>Allow <em>Install unknown apps</em> if prompted, then tap <strong>Install</strong> or <strong>Update</strong>.</li>
+      </ol>
+    </div>
+  </main>
+</body>
+</html>
