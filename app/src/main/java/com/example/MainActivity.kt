@@ -179,16 +179,8 @@ private fun GstLedgerRoot(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            try {
-                context.contentResolver.openInputStream(uri)?.use { stream ->
-                    settingsVm.inspectExcelFile(stream)
-                } ?: scope.launch {
-                    snackbarHostState.showSnackbar("Unable to open selected Excel file.")
-                }
-            } catch (e: Exception) {
-                scope.launch {
-                    snackbarHostState.showSnackbar("Error reading file: ${e.message}")
-                }
+            settingsVm.inspectExcelFile {
+                context.contentResolver.openInputStream(uri)
             }
         }
     }
@@ -197,14 +189,8 @@ private fun GstLedgerRoot(
         contract = ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     ) { uri ->
         if (uri != null) {
-            try {
-                context.contentResolver.openOutputStream(uri)?.use { out ->
-                    settingsVm.writeExcelExport(out)
-                }
-            } catch (e: Exception) {
-                scope.launch {
-                    snackbarHostState.showSnackbar("Error exporting file: ${e.message}")
-                }
+            settingsVm.writeExcelExport {
+                context.contentResolver.openOutputStream(uri)
             }
         }
     }
@@ -239,14 +225,8 @@ private fun GstLedgerRoot(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
         if (uri != null) {
-            try {
-                context.contentResolver.openOutputStream(uri)?.use { out ->
-                    settingsVm.writeBackupJson(out)
-                }
-            } catch (e: Exception) {
-                scope.launch {
-                    snackbarHostState.showSnackbar("Backup failed: ${e.message}")
-                }
+            settingsVm.writeBackupJson {
+                context.contentResolver.openOutputStream(uri)
             }
         }
     }

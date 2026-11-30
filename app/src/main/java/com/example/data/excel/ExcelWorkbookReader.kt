@@ -18,9 +18,22 @@ class ExcelWorkbookReader {
         inputStream: InputStream,
         existingSerialNumbers: Set<Long>
     ): ExcelImportPreview {
-        val entries = readZipEntries(inputStream)
-        if (entries.isEmpty()) {
+        val rawBytes = inputStream.readBytes()
+        if (rawBytes.size < 4 || rawBytes[0] != 0x50.toByte() || rawBytes[1] != 0x4B.toByte()) {
+            val isLegacyXls = rawBytes.size >= 4 &&
+                rawBytes[0] == 0xD0.toByte() &&
+                rawBytes[1] == 0xCF.toByte()
+            if (isLegacyXls) {
+                throw IllegalArgumentException(
+                    "Legacy .xls binary format is not supported. Please save/open the file as .xlsx."
+                )
+            }
             throw IllegalArgumentException("The selected file is empty or not a valid .xlsx workbook.")
+        }
+
+        val entries = readZipEntries(ByteArrayInputStream(rawBytes))
+        if (entries.isEmpty()) {
+            throw IllegalArgumentException("The selected .xlsx workbook has no readable worksheet entries.")
         }
 
         val sharedStrings = entries["xl/sharedstrings.xml"]

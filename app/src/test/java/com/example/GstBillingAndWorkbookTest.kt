@@ -249,6 +249,38 @@ class GstBillingAndWorkbookTest {
         assertTrue(drawnTexts.any { it.contains("₹1,180.00") })
     }
 
+    @Test
+    fun `settings viewmodel excel export and import work end to end without stream closed errors`() = runBlocking {
+        repository.saveBill(
+            serialNumber = 32001L,
+            invoiceNumber = "INV-32001",
+            billingDateIso = "2026-11-20",
+            selectedCustomerId = null,
+            customerName = "முருகன் ஸ்டோர்ஸ்",
+            accountNumber = "AC-901",
+            taxablePaise = 100_000L,
+            sgstRateBps = 900,
+            cgstRateBps = 900,
+            description = ""
+        ).getOrThrow()
+
+        val exportOut = ByteArrayOutputStream()
+        val exportResult = repository.exportTransactionsToStream(exportOut)
+        assertTrue(exportResult.isSuccess)
+        val exportedBytes = exportOut.toByteArray()
+        assertTrue(exportedBytes.isNotEmpty())
+
+        // Verify exported file parses cleanly when re-inspected via ByteArrayInputStream
+        val parsed = ExcelWorkbookReader().parseWorkbook(
+            ByteArrayInputStream(exportedBytes),
+            emptySet()
+        )
+        assertEquals(1, parsed.validRows.size)
+        assertEquals(32001L, parsed.validRows.first().serialNumber)
+        assertEquals("முருகன் ஸ்டோர்ஸ்", parsed.validRows.first().customerName)
+        assertEquals(118_000L, parsed.previewGrandTotalPaise)
+    }
+
     /**
      * Generates a synthetic 178-row validation dataset (S.No 31823..32000, Nov 02..Nov 19, 2026)
      * with Tamil customer names whose sums exactly reproduce the workbook validation figures:

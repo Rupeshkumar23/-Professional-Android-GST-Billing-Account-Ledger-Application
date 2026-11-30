@@ -124,13 +124,14 @@ fun CreateBillScreen(
             // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (form.editingBillId != null) "Edit GST Bill" else "Create New Bill",
-                        style = MaterialTheme.typography.headlineMedium
+                        style = MaterialTheme.typography.headlineMedium,
+                        maxLines = 1
                     )
                     Text(
                         text = if (form.editingBillId != null) {
@@ -139,16 +140,18 @@ fun CreateBillScreen(
                             "Next auto serial: #${uiState.nextSuggestedSerial}"
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
                     )
                 }
                 OutlinedButton(
                     onClick = { showCustomerPicker = true },
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                     modifier = Modifier.testTag("pick_customer_button")
                 ) {
                     Icon(Icons.Default.PersonSearch, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Customers")
+                    Text("Customers", maxLines = 1, softWrap = false)
                 }
             }
 

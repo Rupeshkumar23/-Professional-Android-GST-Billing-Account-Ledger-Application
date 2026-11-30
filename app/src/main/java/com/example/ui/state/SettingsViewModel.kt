@@ -85,10 +85,14 @@ class SettingsViewModel(
         }
     }
 
-    fun inspectExcelFile(inputStream: InputStream) {
+    fun inspectExcelFile(openInputStream: () -> InputStream?) {
         _transient.update { it.copy(isBusy = true, statusMessage = null) }
         viewModelScope.launch {
-            val result = repository.inspectExcelWorkbook(inputStream)
+            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val stream = openInputStream()
+                    ?: return@withContext Result.failure(IllegalStateException("Unable to open selected Excel file."))
+                stream.use { repository.inspectExcelWorkbook(it) }
+            }
             result.fold(
                 onSuccess = { preview ->
                     _transient.update {
@@ -150,27 +154,42 @@ class SettingsViewModel(
         }
     }
 
-    fun writeExcelExport(outputStream: OutputStream) {
+    fun writeExcelExport(openOutputStream: () -> OutputStream?) {
         val state = _transient.value
         _transient.update { it.copy(isBusy = true) }
         viewModelScope.launch {
-            val result = when (state.pendingExportType) {
-                ExcelExportType.ALL_TRANSACTIONS ->
-                    repository.exportTransactionsToStream(outputStream)
-                ExcelExportType.FILTERED_TRANSACTIONS ->
-                    repository.exportTransactionsToStream(
-                        outputStream,
-                        fromDateIso = state.exportFromDateIso,
-                        toDateIso = state.exportToDateIso
-                    )
-                ExcelExportType.DAILY_SUMMARIES -> {
-                    val daily = repository.dailySummaries.first()
-                    repository.exportDailySummariesToStream(outputStream, daily)
+            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val buffer = java.io.ByteArrayOutputStream()
+                val exportResult = when (state.pendingExportType) {
+                    ExcelExportType.ALL_TRANSACTIONS ->
+                        repository.exportTransactionsToStream(buffer)
+                    ExcelExportType.FILTERED_TRANSACTIONS ->
+                        repository.exportTransactionsToStream(
+                            buffer,
+                            fromDateIso = state.exportFromDateIso,
+                            toDateIso = state.exportToDateIso
+                        )
+                    ExcelExportType.DAILY_SUMMARIES -> {
+                        val daily = repository.dailySummaries.first()
+                        repository.exportDailySummariesToStream(buffer, daily)
+                    }
+                    ExcelExportType.ACCOUNT_SUMMARIES -> {
+                        val accounts = repository.accountSummaries.first()
+                        repository.exportAccountSummariesToStream(buffer, accounts)
+                    }
                 }
-                ExcelExportType.ACCOUNT_SUMMARIES -> {
-                    val accounts = repository.accountSummaries.first()
-                    repository.exportAccountSummariesToStream(outputStream, accounts)
-                }
+                exportResult.fold(
+                    onSuccess = { count ->
+                        val out = openOutputStream()
+                            ?: return@withContext Result.failure(IllegalStateException("Unable to open destination file."))
+                        out.use {
+                            it.write(buffer.toByteArray())
+                            it.flush()
+                        }
+                        Result.success(count)
+                    },
+                    onFailure = { Result.failure(it) }
+                )
             }
             result.fold(
                 onSuccess = { count ->
@@ -193,12 +212,19 @@ class SettingsViewModel(
         }
     }
 
-    fun writeBackupJson(outputStream: OutputStream) {
+    fun writeBackupJson(openOutputStream: () -> OutputStream?) {
         _transient.update { it.copy(isBusy = true) }
         viewModelScope.launch {
             try {
                 val json = repository.createBackupJson()
-                outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val out = openOutputStream()
+                        ?: throw IllegalStateException("Unable to open backup destination.")
+                    out.use {
+                        it.write(json.toByteArray(Charsets.UTF_8))
+                        it.flush()
+                    }
+                }
                 _transient.update {
                     it.copy(isBusy = false, statusMessage = "Database backup saved successfully.")
                 }
