@@ -179,24 +179,24 @@ class LedgerRepository(
             val excludeId = editingBillId ?: -1L
 
             if (serialNumber <= 0L) {
-                return@withContext Result.failure(IllegalArgumentException("Serial number must be greater than 0."))
+                return@withContext Result.failure(IllegalArgumentException("Bill No must be greater than 0."))
             }
             if (cleanInvoice.isEmpty()) {
                 return@withContext Result.failure(IllegalArgumentException("Invoice number is required."))
             }
             if (cleanName.isEmpty()) {
-                return@withContext Result.failure(IllegalArgumentException("Customer name is required."))
+                return@withContext Result.failure(IllegalArgumentException("Buyer's Name is required."))
             }
             if (cleanAccount.isEmpty()) {
-                return@withContext Result.failure(IllegalArgumentException("Account number is required."))
+                return@withContext Result.failure(IllegalArgumentException("Code is required."))
             }
             if (taxablePaise <= 0L) {
-                return@withContext Result.failure(IllegalArgumentException("Taxable amount must be greater than 0."))
+                return@withContext Result.failure(IllegalArgumentException("Taxable Amount must be greater than 0."))
             }
 
             val savedEntity = database.withTransaction {
                 if (billDao.countBySerialExcludingId(serialNumber, excludeId) > 0) {
-                    throw IllegalStateException("Duplicate serial number $serialNumber already exists.")
+                    throw IllegalStateException("Duplicate Bill No $serialNumber already exists.")
                 }
                 if (billDao.countByInvoiceExcludingId(cleanInvoice, excludeId) > 0) {
                     throw IllegalStateException("Duplicate invoice number '$cleanInvoice' already exists.")
@@ -302,10 +302,10 @@ class LedgerRepository(
             val cleanName = customer.name.trim()
             val cleanAccount = customer.accountNumber.trim()
             if (cleanName.isEmpty()) {
-                return@withContext Result.failure(IllegalArgumentException("Customer name is required."))
+                return@withContext Result.failure(IllegalArgumentException("Buyer's Name is required."))
             }
             if (cleanAccount.isEmpty()) {
-                return@withContext Result.failure(IllegalArgumentException("Account number is required."))
+                return@withContext Result.failure(IllegalArgumentException("Code is required."))
             }
             val now = System.currentTimeMillis()
             val saved = if (customer.id > 0L) {

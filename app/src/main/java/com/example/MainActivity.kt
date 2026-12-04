@@ -468,7 +468,7 @@ private fun GstLedgerRoot(
                                     ExcelExportType.ALL_TRANSACTIONS -> "Account_Ledger_Export"
                                     ExcelExportType.FILTERED_TRANSACTIONS -> "Account_Ledger_Filtered"
                                     ExcelExportType.DAILY_SUMMARIES -> "Daily_Billing_Summary"
-                                    ExcelExportType.ACCOUNT_SUMMARIES -> "Account_Wise_Summary"
+                                    ExcelExportType.ACCOUNT_SUMMARIES -> "Code_Wise_Summary"
                                 }
                                 val dateTag = DateUtils.todayIso().replace("-", "")
                                 excelExportLauncher.launch("${filePrefix}_$dateTag.xlsx")
@@ -525,7 +525,7 @@ private fun GstLedgerRoot(
     val deleting = billToDelete
     if (deleting != null) {
         ConfirmDialog(
-            title = "Delete Bill #${deleting.serialNumber}?",
+            title = "Delete Bill No ${deleting.serialNumber}?",
             message = "Delete ${deleting.invoiceNumber} for ${deleting.customerName} (${
                 com.example.domain.model.CurrencyUtils.formatInr(deleting.grandTotalPaise)
             })? This cannot be undone.",
@@ -535,7 +535,7 @@ private fun GstLedgerRoot(
                 ledgerVm.deleteBill(deleting.id)
                 billToDelete = null
                 scope.launch {
-                    snackbarHostState.showSnackbar("Bill #${deleting.serialNumber} deleted.")
+                    snackbarHostState.showSnackbar("Bill No ${deleting.serialNumber} deleted.")
                 }
             },
             onDismiss = { billToDelete = null }

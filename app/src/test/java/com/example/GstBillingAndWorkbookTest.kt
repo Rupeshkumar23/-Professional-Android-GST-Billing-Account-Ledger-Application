@@ -242,8 +242,8 @@ class GstBillingAndWorkbookTest {
         }
         assertTrue(drawnTexts.any { it.contains("Sample Trading Co") })
         assertTrue(drawnTexts.any { it.contains("INV-32001") })
-        assertTrue(drawnTexts.any { it.contains("32001") })
-        assertTrue(drawnTexts.any { it.contains("ACC-042") })
+        assertTrue(drawnTexts.any { it.contains("Bill No: 32001") })
+        assertTrue(drawnTexts.any { it.contains("Code: ACC-042") })
         assertTrue(drawnTexts.any { it.contains("₹1,000.00") })
         assertTrue(drawnTexts.any { it.contains("₹90.00") })
         assertTrue(drawnTexts.any { it.contains("₹1,180.00") })
@@ -270,6 +270,17 @@ class GstBillingAndWorkbookTest {
         val exportedBytes = exportOut.toByteArray()
         assertTrue(exportedBytes.isNotEmpty())
 
+        // Verify exported worksheet header order: Bill No, Date, Buyer's Name, Code, Taxable Amount, CGST, SGST, Total
+        val sheetXml = extractZipEntryUtf8(exportedBytes, "xl/worksheets/sheet1.xml")
+        assertTrue(sheetXml.contains("Bill No"))
+        assertTrue(sheetXml.contains("Date"))
+        assertTrue(sheetXml.contains("Buyer&apos;s Name"))
+        assertTrue(sheetXml.contains("Code"))
+        assertTrue(sheetXml.contains("Taxable Amount"))
+        assertTrue(sheetXml.contains("CGST"))
+        assertTrue(sheetXml.contains("SGST"))
+        assertTrue(sheetXml.contains("Total"))
+
         // Verify exported file parses cleanly when re-inspected via ByteArrayInputStream
         val parsed = ExcelWorkbookReader().parseWorkbook(
             ByteArrayInputStream(exportedBytes),
@@ -279,6 +290,101 @@ class GstBillingAndWorkbookTest {
         assertEquals(32001L, parsed.validRows.first().serialNumber)
         assertEquals("முருகன் ஸ்டோர்ஸ்", parsed.validRows.first().customerName)
         assertEquals(118_000L, parsed.previewGrandTotalPaise)
+    }
+
+    @Test
+    fun `asymmetric cgst and sgst rates preserve exact column order on export and reimport`() {
+        val bill = BillTransaction(
+            serialNumber = 32010L,
+            invoiceNumber = "INV-32010",
+            customerName = "Sri Lakshmi Traders",
+            accountNumber = "SL-09",
+            billingDateIso = "2026-11-21",
+            taxableAmountPaise = 100_000L,
+            cgstRateBps = 600,
+            cgstAmountPaise = 6_000L, // ₹60.00 in column F (CGST)
+            sgstRateBps = 900,
+            sgstAmountPaise = 9_000L, // ₹90.00 in column G (SGST)
+            grandTotalPaise = 115_000L
+        )
+        val out = ByteArrayOutputStream()
+        ExcelWorkbookWriter().writeTransactionsWorkbook(out, listOf(bill))
+        val xlsxBytes = out.toByteArray()
+
+        val sheetXml = extractZipEntryUtf8(xlsxBytes, "xl/worksheets/sheet1.xml")
+        // Verify exact column cells A1..H1 and F2 (CGST=60.00), G2 (SGST=90.00)
+        assertTrue(sheetXml.contains("""<c r="A1" t="inlineStr" s="1"><is><t xml:space="preserve">Bill No</t></is></c>"""))
+        assertTrue(sheetXml.contains("""<c r="B1" t="inlineStr" s="1"><is><t xml:space="preserve">Date</t></is></c>"""))
+        assertTrue(sheetXml.contains("""<c r="C1" t="inlineStr" s="1"><is><t xml:space="preserve">Buyer&apos;s Name</t></is></c>"""))
+        assertTrue(sheetXml.contains("""<c r="D1" t="inlineStr" s="1"><is><t xml:space="preserve">Code</t></is></c>"""))
+        assertTrue(sheetXml.contains("""<c r="E1" t="inlineStr" s="1"><is><t xml:space="preserve">Taxable Amount</t></is></c>"""))
+        assertTrue(sheetXml.contains("""<c r="F1" t="inlineStr" s="1"><is><t xml:space="preserve">CGST</t></is></c>"""))
+        assertTrue(sheetXml.contains("""<c r="G1" t="inlineStr" s="1"><is><t xml:space="preserve">SGST</t></is></c>"""))
+        assertTrue(sheetXml.contains("""<c r="H1" t="inlineStr" s="1"><is><t xml:space="preserve">Total</t></is></c>"""))
+        assertTrue(sheetXml.contains("""<c r="F2" t="n" s="2"><v>60.00</v></c>"""))
+        assertTrue(sheetXml.contains("""<c r="G2" t="n" s="2"><v>90.00</v></c>"""))
+
+        val parsed = ExcelWorkbookReader().parseWorkbook(ByteArrayInputStream(xlsxBytes), emptySet())
+        assertEquals(1, parsed.validRows.size)
+        val row = parsed.validRows.first()
+        assertEquals(6_000L, row.cgstAmountPaise)
+        assertEquals(9_000L, row.sgstAmountPaise)
+        assertEquals(115_000L, row.grandTotalPaise)
+    }
+
+    @Test
+    fun `legacy excel header format S_No Amount 2 Amount 3 still imports accurately`() {
+        val legacyBytes = buildCustomHeaderXlsx(
+            headers = listOf("S.No", "Date", "Name (In Tamil)", "Account No", "Amount 1", "Amount 2", "Amount 3", "Total"),
+            values = listOf("32020", "22.11.2026", "கணேஷ் ஸ்டோர்ஸ்", "1055", "1000.00", "90.00", "60.00", "1150.00")
+        )
+        val parsed = ExcelWorkbookReader().parseWorkbook(ByteArrayInputStream(legacyBytes), emptySet())
+        assertEquals(1, parsed.validRows.size)
+        val row = parsed.validRows.first()
+        assertEquals(32020L, row.serialNumber)
+        assertEquals("1055", row.accountNumber)
+        assertEquals(100_000L, row.taxableAmountPaise)
+        assertEquals(9_000L, row.sgstAmountPaise) // Amount 2 -> SGST
+        assertEquals(6_000L, row.cgstAmountPaise) // Amount 3 -> CGST
+        assertEquals(115_000L, row.grandTotalPaise)
+    }
+
+    private fun extractZipEntryUtf8(zipBytes: ByteArray, entryName: String): String {
+        java.util.zip.ZipInputStream(ByteArrayInputStream(zipBytes)).use { zis ->
+            var entry = zis.nextEntry
+            while (entry != null) {
+                if (entry.name.equals(entryName, ignoreCase = true)) {
+                    return zis.readBytes().toString(Charsets.UTF_8)
+                }
+                entry = zis.nextEntry
+            }
+        }
+        error("Entry $entryName not found in xlsx")
+    }
+
+    private fun buildCustomHeaderXlsx(headers: List<String>, values: List<String>): ByteArray {
+        val out = ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(out).use { zos ->
+            fun put(name: String, xml: String) {
+                zos.putNextEntry(java.util.zip.ZipEntry(name))
+                zos.write(xml.toByteArray(Charsets.UTF_8))
+                zos.closeEntry()
+            }
+            put("[Content_Types].xml", """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>""")
+            put("_rels/.rels", """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>""")
+            put("xl/_rels/workbook.xml.rels", """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>""")
+            put("xl/workbook.xml", """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Account Ledger" sheetId="1" r:id="rId1"/></sheets></workbook>""")
+            val headerCells = headers.mapIndexed { idx, h ->
+                val col = ('A' + idx)
+                """<c r="${col}1" t="inlineStr"><is><t>$h</t></is></c>"""
+            }.joinToString("")
+            val valueCells = values.mapIndexed { idx, v ->
+                val col = ('A' + idx)
+                """<c r="${col}2" t="inlineStr"><is><t>$v</t></is></c>"""
+            }.joinToString("")
+            put("xl/worksheets/sheet1.xml", """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1">$headerCells</row><row r="2">$valueCells</row></sheetData></worksheet>""")
+        }
+        return out.toByteArray()
     }
 
     /**

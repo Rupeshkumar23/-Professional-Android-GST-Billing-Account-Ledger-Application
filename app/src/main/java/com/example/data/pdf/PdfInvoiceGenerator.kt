@@ -218,7 +218,7 @@ class PdfInvoiceGenerator(private val context: Context) {
         )
         if (settings.pdfShowAccountNumber) {
             canvas.drawText(
-                "Account No: ${bill.accountNumber}",
+                "Code: ${bill.accountNumber}",
                 leftCard.left + 14f,
                 leftCard.bottom - 14f,
                 bodyPaint
@@ -228,7 +228,7 @@ class PdfInvoiceGenerator(private val context: Context) {
         canvas.drawText("INVOICE DETAILS", rightCard.left + 14f, rightCard.top + 20f, sectionLabelPaint)
         canvas.drawText("Invoice No: ${bill.invoiceNumber}", rightCard.left + 14f, rightCard.top + 42f, boldBodyPaint)
         if (settings.pdfShowSerialNumber) {
-            canvas.drawText("Serial No: ${bill.serialNumber}", rightCard.left + 14f, rightCard.top + 61f, bodyPaint)
+            canvas.drawText("Bill No: ${bill.serialNumber}", rightCard.left + 14f, rightCard.top + 61f, bodyPaint)
         }
         canvas.drawText(
             "Date: ${DateUtils.isoToDisplay(bill.billingDateIso)}",
@@ -263,19 +263,19 @@ class PdfInvoiceGenerator(private val context: Context) {
         }
 
         drawRow(
-            label = if (bill.description.isNotBlank()) "Taxable Value (${bill.description})" else "Taxable Amount (Amount 1)",
+            label = if (bill.description.isNotBlank()) "Taxable Amount (${bill.description})" else "Taxable Amount",
             rateText = "Base",
             amountPaise = bill.taxableAmountPaise
         )
         drawRow(
-            label = "SGST (Amount 2)",
-            rateText = CurrencyUtils.bpsToDisplayPercent(bill.sgstRateBps),
-            amountPaise = bill.sgstAmountPaise
-        )
-        drawRow(
-            label = "CGST (Amount 3)",
+            label = "CGST",
             rateText = CurrencyUtils.bpsToDisplayPercent(bill.cgstRateBps),
             amountPaise = bill.cgstAmountPaise
+        )
+        drawRow(
+            label = "SGST",
+            rateText = CurrencyUtils.bpsToDisplayPercent(bill.sgstRateBps),
+            amountPaise = bill.sgstAmountPaise
         )
 
         cursorY += 12f
@@ -285,7 +285,7 @@ class PdfInvoiceGenerator(private val context: Context) {
         val totalBox = RectF(MARGIN, cursorY, PAGE_WIDTH - MARGIN, cursorY + 50f)
         canvas.drawRoundRect(totalBox, 8f, 8f, fillPaint)
         canvas.drawText(
-            "GRAND TOTAL",
+            "TOTAL",
             MARGIN + 18f,
             cursorY + 30f,
             TextPaint(titlePaint).apply { textSize = 14f }
@@ -305,8 +305,8 @@ class PdfInvoiceGenerator(private val context: Context) {
         // Summary Verification Block
         canvas.drawText(
             "Tax Summary: Taxable ${CurrencyUtils.formatInr(bill.taxableAmountPaise, sym)} + " +
-                "SGST ${CurrencyUtils.formatInr(bill.sgstAmountPaise, sym)} + " +
-                "CGST ${CurrencyUtils.formatInr(bill.cgstAmountPaise, sym)} = " +
+                "CGST ${CurrencyUtils.formatInr(bill.cgstAmountPaise, sym)} + " +
+                "SGST ${CurrencyUtils.formatInr(bill.sgstAmountPaise, sym)} = " +
                 CurrencyUtils.formatInr(bill.grandTotalPaise, sym),
             MARGIN,
             cursorY,

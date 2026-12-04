@@ -62,7 +62,7 @@ class SettingsViewModel(
         val sgstBps = CurrencyUtils.parsePercentToBpsOrNull(sgstPercentText)
         val cgstBps = CurrencyUtils.parsePercentToBpsOrNull(cgstPercentText)
         if (sgstBps == null || cgstBps == null) {
-            _transient.update { it.copy(statusMessage = "Please enter valid SGST and CGST percentages (0–100%).") }
+            _transient.update { it.copy(statusMessage = "Please enter valid CGST and SGST percentages (0–100%).") }
             return
         }
         viewModelScope.launch {

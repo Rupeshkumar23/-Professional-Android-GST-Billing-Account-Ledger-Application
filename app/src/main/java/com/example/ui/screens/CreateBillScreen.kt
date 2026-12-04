@@ -137,7 +137,7 @@ fun CreateBillScreen(
                         text = if (form.editingBillId != null) {
                             "Updating historical transaction (rates preserved)"
                         } else {
-                            "Next auto serial: #${uiState.nextSuggestedSerial}"
+                            "Next auto Bill No: #${uiState.nextSuggestedSerial}"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -151,7 +151,7 @@ fun CreateBillScreen(
                 ) {
                     Icon(Icons.Default.PersonSearch, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Customers", maxLines = 1, softWrap = false)
+                    Text("Buyers", maxLines = 1, softWrap = false)
                 }
             }
 
@@ -192,7 +192,7 @@ fun CreateBillScreen(
                         OutlinedTextField(
                             value = form.serialNumberInput,
                             onValueChange = onSerialChange,
-                            label = { Text("Serial No (S.No)") },
+                            label = { Text("Bill No") },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier
@@ -213,7 +213,7 @@ fun CreateBillScreen(
                         value = DateUtils.isoToDisplay(form.billingDateIso),
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("Billing Date (DD.MM.YYYY)") },
+                        label = { Text("Date (DD.MM.YYYY)") },
                         trailingIcon = {
                             IconButton(onClick = { showDatePicker = true }) {
                                 Icon(Icons.Default.CalendarToday, contentDescription = "Pick billing date")
@@ -243,7 +243,7 @@ fun CreateBillScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Customer & Account",
+                            text = "Buyer & Code",
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -253,7 +253,7 @@ fun CreateBillScreen(
                                 color = EmeraldAccent.copy(alpha = 0.14f)
                             ) {
                                 Text(
-                                    text = "Linked Customer",
+                                    text = "Linked Buyer",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = EmeraldAccent,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -277,8 +277,8 @@ fun CreateBillScreen(
                     OutlinedTextField(
                         value = form.customerNameInput,
                         onValueChange = onCustomerNameChange,
-                        label = { Text("Customer Name (Tamil / English)") },
-                        placeholder = { Text("Enter name or tap Customers to select") },
+                        label = { Text("Buyer's Name (Tamil / English)") },
+                        placeholder = { Text("Enter name or tap Buyers to select") },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -288,7 +288,7 @@ fun CreateBillScreen(
                     if (quickSuggestions.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                text = "Matching Customers:",
+                                text = "Matching Buyers:",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -312,7 +312,7 @@ fun CreateBillScreen(
                                             modifier = Modifier.weight(1f)
                                         )
                                         Text(
-                                            text = "A/C: ${suggestion.customer.accountNumber}",
+                                            text = "Code: ${suggestion.customer.accountNumber}",
                                             style = MonoFinancialStyle.copy(fontSize = 12.sp),
                                             color = MaterialTheme.colorScheme.primary
                                         )
@@ -325,7 +325,7 @@ fun CreateBillScreen(
                     OutlinedTextField(
                         value = form.accountNumberInput,
                         onValueChange = onAccountNumberChange,
-                        label = { Text("Account Number") },
+                        label = { Text("Code") },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -353,7 +353,7 @@ fun CreateBillScreen(
                     OutlinedTextField(
                         value = form.taxableAmountInput,
                         onValueChange = onTaxableAmountChange,
-                        label = { Text("Taxable Amount ($sym) — Amount 1") },
+                        label = { Text("Taxable Amount ($sym)") },
                         placeholder = { Text("e.g. 1000.00") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -373,18 +373,18 @@ fun CreateBillScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             TaxLineRow(
-                                label = "Taxable Amount (Amount 1)",
+                                label = "Taxable Amount",
                                 value = CurrencyUtils.formatInr(breakdown.taxablePaise, sym)
                             )
                             TaxLineRow(
-                                label = "SGST (${CurrencyUtils.bpsToDisplayPercent(breakdown.sgstRateBps)}) — Amount 2",
-                                value = CurrencyUtils.formatInr(breakdown.sgstPaise, sym),
-                                tag = "bill_sgst_preview"
-                            )
-                            TaxLineRow(
-                                label = "CGST (${CurrencyUtils.bpsToDisplayPercent(breakdown.cgstRateBps)}) — Amount 3",
+                                label = "CGST (${CurrencyUtils.bpsToDisplayPercent(breakdown.cgstRateBps)})",
                                 value = CurrencyUtils.formatInr(breakdown.cgstPaise, sym),
                                 tag = "bill_cgst_preview"
+                            )
+                            TaxLineRow(
+                                label = "SGST (${CurrencyUtils.bpsToDisplayPercent(breakdown.sgstRateBps)})",
+                                value = CurrencyUtils.formatInr(breakdown.sgstPaise, sym),
+                                tag = "bill_sgst_preview"
                             )
                         }
                     }
@@ -403,7 +403,7 @@ fun CreateBillScreen(
                         ) {
                             Column {
                                 Text(
-                                    text = "Grand Total",
+                                    text = "Total",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
@@ -528,16 +528,16 @@ fun CreateBillScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "${savedBill.invoiceNumber} (S.No ${savedBill.serialNumber})",
+                        text = "${savedBill.invoiceNumber} (Bill No ${savedBill.serialNumber})",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "${savedBill.customerName}  •  A/C ${savedBill.accountNumber}",
+                        text = "${savedBill.customerName}  •  Code ${savedBill.accountNumber}",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        text = "Grand Total: ${CurrencyUtils.formatInr(savedBill.grandTotalPaise, sym)}",
+                        text = "Total: ${CurrencyUtils.formatInr(savedBill.grandTotalPaise, sym)}",
                         style = MonoFinancialStyle.copy(fontSize = 17.sp),
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -642,13 +642,13 @@ private fun CustomerPickerSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Select Existing Customer",
+                text = "Select Existing Buyer",
                 style = MaterialTheme.typography.titleLarge
             )
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search Tamil/English name or account...") },
+                placeholder = { Text("Search Buyer's Name (Tamil/English) or Code...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -656,7 +656,7 @@ private fun CustomerPickerSheet(
 
             if (filtered.isEmpty()) {
                 Text(
-                    text = "No matching customers found. Type the name directly in the bill form to auto-register.",
+                    text = "No matching buyers found. Type the name directly in the bill form to auto-register.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 16.dp)
@@ -688,7 +688,7 @@ private fun CustomerPickerSheet(
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
-                                        text = "A/C: ${item.customer.accountNumber}  •  ${item.transactionCount} bills",
+                                        text = "Code: ${item.customer.accountNumber}  •  ${item.transactionCount} bills",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

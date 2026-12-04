@@ -107,10 +107,10 @@ class CustomersViewModel(
             )
             result.fold(
                 onSuccess = {
-                    _message.value = if (id > 0L) "Customer updated" else "Customer added"
+                    _message.value = if (id > 0L) "Buyer updated" else "Buyer added"
                 },
                 onFailure = { err ->
-                    _message.value = err.message ?: "Unable to save customer"
+                    _message.value = err.message ?: "Unable to save buyer"
                 }
             )
         }
@@ -122,7 +122,7 @@ class CustomersViewModel(
             if (_selectedCustomerId.value == customerId) {
                 _selectedCustomerId.value = null
             }
-            _message.value = "Customer removed (historical bills preserved)"
+            _message.value = "Buyer removed (historical bills preserved)"
         }
     }
 

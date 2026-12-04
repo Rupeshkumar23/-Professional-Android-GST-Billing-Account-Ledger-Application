@@ -24,26 +24,26 @@ class ExcelWorkbookWriter {
         val rows = mutableListOf<List<CellValue>>()
         rows.add(
             listOf(
-                CellValue.Text("S.No", styleIndex = 1),
+                CellValue.Text("Bill No", styleIndex = 1),
                 CellValue.Text("Date", styleIndex = 1),
-                CellValue.Text("Name (In Tamil)", styleIndex = 1),
-                CellValue.Text("Account No", styleIndex = 1),
-                CellValue.Text("Amount 1", styleIndex = 1),
-                CellValue.Text("Amount 2", styleIndex = 1),
-                CellValue.Text("Amount 3", styleIndex = 1),
+                CellValue.Text("Buyer's Name", styleIndex = 1),
+                CellValue.Text("Code", styleIndex = 1),
+                CellValue.Text("Taxable Amount", styleIndex = 1),
+                CellValue.Text("CGST", styleIndex = 1),
+                CellValue.Text("SGST", styleIndex = 1),
                 CellValue.Text("Total", styleIndex = 1)
             )
         )
 
         var sumTaxable = 0L
-        var sumSgst = 0L
         var sumCgst = 0L
+        var sumSgst = 0L
         var sumTotal = 0L
 
         for (tx in transactions.sortedBy { it.serialNumber }) {
             sumTaxable += tx.taxableAmountPaise
-            sumSgst += tx.sgstAmountPaise
             sumCgst += tx.cgstAmountPaise
+            sumSgst += tx.sgstAmountPaise
             sumTotal += tx.grandTotalPaise
 
             rows.add(
@@ -53,14 +53,14 @@ class ExcelWorkbookWriter {
                     CellValue.Text(tx.customerName, styleIndex = 0),
                     CellValue.Text(tx.accountNumber, styleIndex = 0),
                     CellValue.Number(CurrencyUtils.paiseToPlainDecimal(tx.taxableAmountPaise), styleIndex = 2),
-                    CellValue.Number(CurrencyUtils.paiseToPlainDecimal(tx.sgstAmountPaise), styleIndex = 2),
                     CellValue.Number(CurrencyUtils.paiseToPlainDecimal(tx.cgstAmountPaise), styleIndex = 2),
+                    CellValue.Number(CurrencyUtils.paiseToPlainDecimal(tx.sgstAmountPaise), styleIndex = 2),
                     CellValue.Number(CurrencyUtils.paiseToPlainDecimal(tx.grandTotalPaise), styleIndex = 2)
                 )
             )
         }
 
-        // Recalculated summary row matching original workbook convention
+        // Recalculated summary row matching ledger convention
         rows.add(
             listOf(
                 CellValue.Text("Total", styleIndex = 1),
@@ -68,8 +68,8 @@ class ExcelWorkbookWriter {
                 CellValue.Text("", styleIndex = 1),
                 CellValue.Text("", styleIndex = 1),
                 CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumTaxable), styleIndex = 3),
-                CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumSgst), styleIndex = 3),
                 CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumCgst), styleIndex = 3),
+                CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumSgst), styleIndex = 3),
                 CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumTotal), styleIndex = 3)
             )
         )
@@ -87,23 +87,23 @@ class ExcelWorkbookWriter {
                 CellValue.Text("Date", styleIndex = 1),
                 CellValue.Text("Transactions", styleIndex = 1),
                 CellValue.Text("Taxable Amount", styleIndex = 1),
-                CellValue.Text("SGST", styleIndex = 1),
                 CellValue.Text("CGST", styleIndex = 1),
-                CellValue.Text("Grand Total", styleIndex = 1)
+                CellValue.Text("SGST", styleIndex = 1),
+                CellValue.Text("Total", styleIndex = 1)
             )
         )
 
         var totalTx = 0
         var sumTaxable = 0L
-        var sumSgst = 0L
         var sumCgst = 0L
+        var sumSgst = 0L
         var sumGrand = 0L
 
         for (item in summaries) {
             totalTx += item.transactionCount
             sumTaxable += item.totalTaxablePaise
-            sumSgst += item.totalSgstPaise
             sumCgst += item.totalCgstPaise
+            sumSgst += item.totalSgstPaise
             sumGrand += item.grandTotalPaise
 
             rows.add(
@@ -111,8 +111,8 @@ class ExcelWorkbookWriter {
                     CellValue.Text(DateUtils.isoToDisplay(item.billingDateIso), styleIndex = 0),
                     CellValue.Number(item.transactionCount.toString(), styleIndex = 0),
                     CellValue.Number(CurrencyUtils.paiseToPlainDecimal(item.totalTaxablePaise), styleIndex = 2),
-                    CellValue.Number(CurrencyUtils.paiseToPlainDecimal(item.totalSgstPaise), styleIndex = 2),
                     CellValue.Number(CurrencyUtils.paiseToPlainDecimal(item.totalCgstPaise), styleIndex = 2),
+                    CellValue.Number(CurrencyUtils.paiseToPlainDecimal(item.totalSgstPaise), styleIndex = 2),
                     CellValue.Number(CurrencyUtils.paiseToPlainDecimal(item.grandTotalPaise), styleIndex = 2)
                 )
             )
@@ -123,8 +123,8 @@ class ExcelWorkbookWriter {
                 CellValue.Text("Total", styleIndex = 1),
                 CellValue.Number(totalTx.toString(), styleIndex = 1),
                 CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumTaxable), styleIndex = 3),
-                CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumSgst), styleIndex = 3),
                 CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumCgst), styleIndex = 3),
+                CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumSgst), styleIndex = 3),
                 CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumGrand), styleIndex = 3)
             )
         )
@@ -139,27 +139,27 @@ class ExcelWorkbookWriter {
         val rows = mutableListOf<List<CellValue>>()
         rows.add(
             listOf(
-                CellValue.Text("Account No", styleIndex = 1),
+                CellValue.Text("Code", styleIndex = 1),
                 CellValue.Text("Transactions", styleIndex = 1),
                 CellValue.Text("Taxable Amount", styleIndex = 1),
-                CellValue.Text("SGST", styleIndex = 1),
                 CellValue.Text("CGST", styleIndex = 1),
-                CellValue.Text("Total Billing Amount", styleIndex = 1),
+                CellValue.Text("SGST", styleIndex = 1),
+                CellValue.Text("Total", styleIndex = 1),
                 CellValue.Text("Share %", styleIndex = 1)
             )
         )
 
         var totalTx = 0
         var sumTaxable = 0L
-        var sumSgst = 0L
         var sumCgst = 0L
+        var sumSgst = 0L
         var sumGrand = 0L
 
         for (item in summaries) {
             totalTx += item.transactionCount
             sumTaxable += item.totalTaxablePaise
-            sumSgst += item.totalSgstPaise
             sumCgst += item.totalCgstPaise
+            sumSgst += item.totalSgstPaise
             sumGrand += item.totalBillingPaise
 
             rows.add(
@@ -167,8 +167,8 @@ class ExcelWorkbookWriter {
                     CellValue.Text(item.accountNumber, styleIndex = 0),
                     CellValue.Number(item.transactionCount.toString(), styleIndex = 0),
                     CellValue.Number(CurrencyUtils.paiseToPlainDecimal(item.totalTaxablePaise), styleIndex = 2),
-                    CellValue.Number(CurrencyUtils.paiseToPlainDecimal(item.totalSgstPaise), styleIndex = 2),
                     CellValue.Number(CurrencyUtils.paiseToPlainDecimal(item.totalCgstPaise), styleIndex = 2),
+                    CellValue.Number(CurrencyUtils.paiseToPlainDecimal(item.totalSgstPaise), styleIndex = 2),
                     CellValue.Number(CurrencyUtils.paiseToPlainDecimal(item.totalBillingPaise), styleIndex = 2),
                     CellValue.Text(String.format(java.util.Locale.US, "%.1f%%", item.sharePercentage), styleIndex = 0)
                 )
@@ -180,8 +180,8 @@ class ExcelWorkbookWriter {
                 CellValue.Text("Total", styleIndex = 1),
                 CellValue.Number(totalTx.toString(), styleIndex = 1),
                 CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumTaxable), styleIndex = 3),
-                CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumSgst), styleIndex = 3),
                 CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumCgst), styleIndex = 3),
+                CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumSgst), styleIndex = 3),
                 CellValue.Number(CurrencyUtils.paiseToPlainDecimal(sumGrand), styleIndex = 3),
                 CellValue.Text("100.0%", styleIndex = 1)
             )

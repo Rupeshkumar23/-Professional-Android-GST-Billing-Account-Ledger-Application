@@ -248,7 +248,7 @@ class BillingViewModel(
         val current = uiState.value.form
         val serial = current.serialNumberInput.toLongOrNull()
         if (serial == null || serial <= 0L) {
-            _form.update { it.copy(errorMessage = "Please enter a valid positive Serial Number.") }
+            _form.update { it.copy(errorMessage = "Please enter a valid positive Bill No.") }
             return
         }
         if (current.invoiceNumberInput.isBlank()) {
@@ -256,11 +256,11 @@ class BillingViewModel(
             return
         }
         if (current.customerNameInput.isBlank()) {
-            _form.update { it.copy(errorMessage = "Please enter or select a Customer Name.") }
+            _form.update { it.copy(errorMessage = "Please enter or select a Buyer's Name.") }
             return
         }
         if (current.accountNumberInput.isBlank()) {
-            _form.update { it.copy(errorMessage = "Please enter an Account Number.") }
+            _form.update { it.copy(errorMessage = "Please enter a Code.") }
             return
         }
         val taxablePaise = CurrencyUtils.parseToPaiseOrNull(current.taxableAmountInput)

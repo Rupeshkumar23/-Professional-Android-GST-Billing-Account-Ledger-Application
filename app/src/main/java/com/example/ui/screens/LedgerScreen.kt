@@ -128,7 +128,7 @@ fun LedgerScreen(
                 OutlinedTextField(
                     value = filter.searchQuery,
                     onValueChange = onSearchQueryChange,
-                    placeholder = { Text("Search name (தமிழ் / English), A/C no, or S.No...") },
+                    placeholder = { Text("Search Buyer's Name (தமிழ் / English), Code, or Bill No...") },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     trailingIcon = {
                         if (filter.searchQuery.isNotEmpty()) {
@@ -177,7 +177,7 @@ fun LedgerScreen(
                             selected = filter.selectedAccountNumber != null,
                             onClick = { showAccountMenu = true },
                             label = {
-                                Text(filter.selectedAccountNumber?.let { "A/C $it" } ?: "Account No")
+                                Text(filter.selectedAccountNumber?.let { "Code: $it" } ?: "Code")
                             },
                             leadingIcon = {
                                 Icon(Icons.Default.AccountBalance, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -188,7 +188,7 @@ fun LedgerScreen(
                             onDismissRequest = { showAccountMenu = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("All Accounts") },
+                                text = { Text("All Codes") },
                                 onClick = {
                                     onAccountFilterChange(null)
                                     showAccountMenu = false
@@ -323,12 +323,12 @@ fun LedgerScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "SGST: ${CurrencyUtils.formatInr(uiState.totals.totalSgstPaise, sym)}",
+                            text = "CGST: ${CurrencyUtils.formatInr(uiState.totals.totalCgstPaise, sym)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "CGST: ${CurrencyUtils.formatInr(uiState.totals.totalCgstPaise, sym)}",
+                            text = "SGST: ${CurrencyUtils.formatInr(uiState.totals.totalSgstPaise, sym)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -380,7 +380,7 @@ private fun LedgerCardItem(
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
-                            text = "S.No ${bill.serialNumber}",
+                            text = "Bill No ${bill.serialNumber}",
                             style = MonoFinancialStyle.copy(fontSize = 11.sp),
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -415,7 +415,7 @@ private fun LedgerCardItem(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "A/C: ${bill.accountNumber}",
+                    text = "Code: ${bill.accountNumber}",
                     style = MonoFinancialStyle.copy(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -427,9 +427,9 @@ private fun LedgerCardItem(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                LedgerMiniAmount("Taxable", CurrencyUtils.formatInr(bill.taxableAmountPaise, currencySymbol))
-                LedgerMiniAmount("SGST", CurrencyUtils.formatInr(bill.sgstAmountPaise, currencySymbol))
+                LedgerMiniAmount("Taxable Amount", CurrencyUtils.formatInr(bill.taxableAmountPaise, currencySymbol))
                 LedgerMiniAmount("CGST", CurrencyUtils.formatInr(bill.cgstAmountPaise, currencySymbol))
+                LedgerMiniAmount("SGST", CurrencyUtils.formatInr(bill.sgstAmountPaise, currencySymbol))
             }
         }
     }
@@ -459,13 +459,13 @@ private fun LedgerTableHeader() {
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        TableHeaderCell("S.No", 70.dp)
+        TableHeaderCell("Bill No", 76.dp)
         TableHeaderCell("Date", 96.dp)
-        TableHeaderCell("Customer Name", 170.dp)
-        TableHeaderCell("Account No", 100.dp)
-        TableHeaderCell("Taxable", 105.dp, TextAlign.End)
-        TableHeaderCell("SGST", 90.dp, TextAlign.End)
+        TableHeaderCell("Buyer's Name", 170.dp)
+        TableHeaderCell("Code", 96.dp)
+        TableHeaderCell("Taxable Amount", 115.dp, TextAlign.End)
         TableHeaderCell("CGST", 90.dp, TextAlign.End)
+        TableHeaderCell("SGST", 90.dp, TextAlign.End)
         TableHeaderCell("Total", 110.dp, TextAlign.End)
     }
 }
@@ -482,13 +482,13 @@ private fun LedgerTableRow(
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        TableCell(bill.serialNumber.toString(), 70.dp, isMono = true)
+        TableCell(bill.serialNumber.toString(), 76.dp, isMono = true)
         TableCell(DateUtils.isoToDisplay(bill.billingDateIso), 96.dp)
         TableCell(bill.customerName, 170.dp, bold = true)
-        TableCell(bill.accountNumber, 100.dp, isMono = true)
-        TableCell(CurrencyUtils.formatInr(bill.taxableAmountPaise, currencySymbol), 105.dp, TextAlign.End, isMono = true)
-        TableCell(CurrencyUtils.formatInr(bill.sgstAmountPaise, currencySymbol), 90.dp, TextAlign.End, isMono = true)
+        TableCell(bill.accountNumber, 96.dp, isMono = true)
+        TableCell(CurrencyUtils.formatInr(bill.taxableAmountPaise, currencySymbol), 115.dp, TextAlign.End, isMono = true)
         TableCell(CurrencyUtils.formatInr(bill.cgstAmountPaise, currencySymbol), 90.dp, TextAlign.End, isMono = true)
+        TableCell(CurrencyUtils.formatInr(bill.sgstAmountPaise, currencySymbol), 90.dp, TextAlign.End, isMono = true)
         TableCell(CurrencyUtils.formatInr(bill.grandTotalPaise, currencySymbol), 110.dp, TextAlign.End, isMono = true, bold = true)
     }
 }

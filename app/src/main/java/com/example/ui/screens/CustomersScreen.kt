@@ -105,11 +105,11 @@ fun CustomersScreen(
                     }
                     Column {
                         Text(
-                            text = "Customers & Accounts",
+                            text = "Buyers & Codes",
                             style = MaterialTheme.typography.headlineMedium
                         )
                         Text(
-                            text = "${uiState.customers.size} customer records",
+                            text = "${uiState.customers.size} buyer records",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -131,7 +131,7 @@ fun CustomersScreen(
             OutlinedTextField(
                 value = uiState.searchQuery,
                 onValueChange = onSearchChange,
-                placeholder = { Text("Search customer name (Tamil/English) or account no...") },
+                placeholder = { Text("Search Buyer's Name (Tamil/English) or Code...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (uiState.searchQuery.isNotEmpty()) {
@@ -149,9 +149,9 @@ fun CustomersScreen(
             if (uiState.customers.isEmpty()) {
                 EmptyStateCard(
                     icon = Icons.Default.Groups,
-                    title = "No Customers Found",
-                    message = "Add a customer manually or import your Excel Account Ledger.",
-                    actionLabel = "Add Customer",
+                    title = "No Buyers Found",
+                    message = "Add a buyer manually or import your Excel Account Ledger.",
+                    actionLabel = "Add Buyer",
                     onAction = {
                         editingCustomer = null
                         showAddEditDialog = true
@@ -203,7 +203,7 @@ fun CustomersScreen(
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
-                            text = "Account No: ${selected.customer.accountNumber}",
+                            text = "Code: ${selected.customer.accountNumber}",
                             style = MonoFinancialStyle.copy(fontSize = 13.sp),
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -222,14 +222,14 @@ fun CustomersScreen(
                                 showAddEditDialog = true
                             }
                         ) {
-                            Icon(Icons.Default.Edit, contentDescription = "Edit customer")
+                            Icon(Icons.Default.Edit, contentDescription = "Edit buyer")
                         }
                         IconButton(
                             onClick = { customerToDelete = selected.customer }
                         ) {
                             Icon(
                                 Icons.Default.Delete,
-                                contentDescription = "Delete customer",
+                                contentDescription = "Delete buyer",
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -281,7 +281,7 @@ fun CustomersScreen(
 
                 if (uiState.selectedCustomerBills.isEmpty()) {
                     Text(
-                        text = "No transactions linked to this customer yet.",
+                        text = "No transactions linked to this buyer yet.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -306,7 +306,7 @@ fun CustomersScreen(
                                 ) {
                                     Column {
                                         Text(
-                                            text = "S.No ${bill.serialNumber}  •  ${bill.invoiceNumber}",
+                                            text = "Bill No ${bill.serialNumber}  •  ${bill.invoiceNumber}",
                                             style = MaterialTheme.typography.labelLarge
                                         )
                                         Text(
@@ -343,8 +343,8 @@ fun CustomersScreen(
     val toDelete = customerToDelete
     if (toDelete != null) {
         ConfirmDialog(
-            title = "Delete Customer?",
-            message = "Remove '${toDelete.name}' from the customer directory? Existing historical bills and amounts will be preserved.",
+            title = "Delete Buyer?",
+            message = "Remove '${toDelete.name}' from the buyer directory? Existing historical bills and amounts will be preserved.",
             confirmText = "Delete",
             isDestructive = true,
             onConfirm = {
@@ -388,7 +388,7 @@ private fun CustomerCard(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "A/C: ${summary.customer.accountNumber}  •  ${summary.transactionCount} bills",
+                    text = "Code: ${summary.customer.accountNumber}  •  ${summary.transactionCount} bills",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -402,7 +402,7 @@ private fun CustomerCard(
                 IconButton(onClick = onEdit) {
                     Icon(
                         Icons.Default.Edit,
-                        contentDescription = "Edit customer",
+                        contentDescription = "Edit buyer",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -425,7 +425,7 @@ private fun AddEditCustomerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Add New Customer" else "Edit Customer") },
+        title = { Text(if (initial == null) "Add New Buyer" else "Edit Buyer") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (error != null) {
@@ -438,14 +438,14 @@ private fun AddEditCustomerDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it; error = null },
-                    label = { Text("Customer Name (Tamil / English)") },
+                    label = { Text("Buyer's Name (Tamil / English)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = account,
                     onValueChange = { account = it; error = null },
-                    label = { Text("Account Number") },
+                    label = { Text("Code") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -469,7 +469,7 @@ private fun AddEditCustomerDialog(
             Button(
                 onClick = {
                     if (name.isBlank() || account.isBlank()) {
-                        error = "Customer name and account number are required."
+                        error = "Buyer's Name and Code are required."
                     } else {
                         onSave(name, account, phone, notes)
                     }

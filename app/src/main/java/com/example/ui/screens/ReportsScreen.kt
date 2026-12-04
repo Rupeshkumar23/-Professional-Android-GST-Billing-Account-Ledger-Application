@@ -113,7 +113,7 @@ fun ReportsScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "Daily, account & period summaries",
+                        text = "Daily, code & period summaries",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -133,7 +133,7 @@ fun ReportsScreen(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "Customers",
+                        text = "Buyers",
                         maxLines = 1,
                         softWrap = false
                     )
@@ -150,7 +150,7 @@ fun ReportsScreen(
                 Tab(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    text = { Text("Accounts") },
+                    text = { Text("Codes") },
                     modifier = Modifier.testTag("reports_tab_accounts")
                 )
                 Tab(
@@ -228,11 +228,11 @@ fun ReportsScreen(
         )
     }
 
-    // Drill-down sheet for a selected Account
+    // Drill-down sheet for a selected Code
     val acc = uiState.selectedAccount
     if (acc != null) {
         TransactionsDrillDownSheet(
-            title = "Account No: $acc",
+            title = "Code: $acc",
             transactions = uiState.selectedAccountTransactions,
             currencySymbol = sym,
             onSelectBill = onSelectBill,
@@ -340,12 +340,12 @@ private fun DailyReportsTab(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "SGST: ${CurrencyUtils.formatInr(item.totalSgstPaise, currencySymbol)}",
+                                    text = "CGST: ${CurrencyUtils.formatInr(item.totalCgstPaise, currencySymbol)}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "CGST: ${CurrencyUtils.formatInr(item.totalCgstPaise, currencySymbol)}",
+                                    text = "SGST: ${CurrencyUtils.formatInr(item.totalSgstPaise, currencySymbol)}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -368,8 +368,8 @@ private fun AccountReportsTab(
         Box(modifier = Modifier.padding(16.dp)) {
             EmptyStateCard(
                 icon = Icons.Default.AccountBalance,
-                title = "No Account Summaries",
-                message = "Record or import bills to view account-wise billing totals and shares."
+                title = "No Code Summaries",
+                message = "Record or import bills to view code-wise billing totals and shares."
             )
         }
         return
@@ -399,7 +399,7 @@ private fun AccountReportsTab(
                     ) {
                         Column {
                             Text(
-                                text = "Account No: ${acc.accountNumber}",
+                                text = "Code: ${acc.accountNumber}",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -510,7 +510,7 @@ private fun PeriodReportsTab(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Period Grand Total (${totals.count} bills)",
+                            text = "Period Total (${totals.count} bills)",
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -530,12 +530,12 @@ private fun PeriodReportsTab(
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = "SGST: ${CurrencyUtils.formatInr(totals.totalSgstPaise, currencySymbol)}",
+                            text = "CGST: ${CurrencyUtils.formatInr(totals.totalCgstPaise, currencySymbol)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = "CGST: ${CurrencyUtils.formatInr(totals.totalCgstPaise, currencySymbol)}",
+                            text = "SGST: ${CurrencyUtils.formatInr(totals.totalSgstPaise, currencySymbol)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -618,12 +618,12 @@ private fun PeriodSummaryCard(period: PeriodSummary, currencySymbol: String) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "SGST: ${CurrencyUtils.formatInr(period.totalSgstPaise, currencySymbol)}",
+                    text = "CGST: ${CurrencyUtils.formatInr(period.totalCgstPaise, currencySymbol)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "CGST: ${CurrencyUtils.formatInr(period.totalCgstPaise, currencySymbol)}",
+                    text = "SGST: ${CurrencyUtils.formatInr(period.totalSgstPaise, currencySymbol)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -685,7 +685,7 @@ private fun TransactionsDrillDownSheet(
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = "S.No ${bill.serialNumber}  •  ${DateUtils.isoToDisplay(bill.billingDateIso)}  •  A/C ${bill.accountNumber}",
+                                    text = "Bill No ${bill.serialNumber}  •  ${DateUtils.isoToDisplay(bill.billingDateIso)}  •  Code ${bill.accountNumber}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

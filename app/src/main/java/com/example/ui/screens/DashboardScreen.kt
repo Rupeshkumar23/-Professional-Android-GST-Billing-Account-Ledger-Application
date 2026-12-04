@@ -193,18 +193,18 @@ fun DashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             HeroSubStat(
-                                label = "Taxable",
+                                label = "Taxable Amount",
                                 value = CurrencyUtils.formatInr(summary.totalTaxablePaise, sym),
-                                modifier = Modifier.weight(1f)
-                            )
-                            HeroSubStat(
-                                label = "SGST",
-                                value = CurrencyUtils.formatInr(summary.totalSgstPaise, sym),
                                 modifier = Modifier.weight(1f)
                             )
                             HeroSubStat(
                                 label = "CGST",
                                 value = CurrencyUtils.formatInr(summary.totalCgstPaise, sym),
+                                modifier = Modifier.weight(1f)
+                            )
+                            HeroSubStat(
+                                label = "SGST",
+                                value = CurrencyUtils.formatInr(summary.totalSgstPaise, sym),
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -249,7 +249,7 @@ fun DashboardScreen(
                     ) {
                         Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Parties", maxLines = 1)
+                        Text("Buyers", maxLines = 1)
                     }
                 }
             }
@@ -285,15 +285,15 @@ fun DashboardScreen(
                         MetricCard(
                             title = "Total Taxable",
                             value = CurrencyUtils.formatInr(summary.totalTaxablePaise, sym),
-                            subtitle = "Amount 1 base",
+                            subtitle = "Taxable Amount base",
                             icon = Icons.Default.AccountBalanceWallet,
                             tint = BrandBlue,
                             modifier = Modifier.weight(1f)
                         )
                         MetricCard(
-                            title = "Total Customers",
+                            title = "Total Buyers",
                             value = summary.totalCustomers.toString(),
-                            subtitle = "Registered parties",
+                            subtitle = "Registered buyers",
                             icon = Icons.Default.Groups,
                             tint = SlateTeal,
                             modifier = Modifier
@@ -306,19 +306,19 @@ fun DashboardScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         MetricCard(
-                            title = "Total SGST",
-                            value = CurrencyUtils.formatInr(summary.totalSgstPaise, sym),
-                            subtitle = "Amount 2 collected",
+                            title = "Total CGST",
+                            value = CurrencyUtils.formatInr(summary.totalCgstPaise, sym),
+                            subtitle = "CGST collected",
                             icon = Icons.Default.Percent,
-                            tint = SlateTeal,
+                            tint = EmeraldAccent,
                             modifier = Modifier.weight(1f)
                         )
                         MetricCard(
-                            title = "Total CGST",
-                            value = CurrencyUtils.formatInr(summary.totalCgstPaise, sym),
-                            subtitle = "Amount 3 collected",
+                            title = "Total SGST",
+                            value = CurrencyUtils.formatInr(summary.totalSgstPaise, sym),
+                            subtitle = "SGST collected",
                             icon = Icons.Default.Percent,
-                            tint = EmeraldAccent,
+                            tint = SlateTeal,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -453,7 +453,7 @@ private fun DashboardBillRow(
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
-                            text = "#${bill.serialNumber}",
+                            text = "Bill No ${bill.serialNumber}",
                             style = MonoFinancialStyle.copy(fontSize = 11.sp),
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -475,7 +475,7 @@ private fun DashboardBillRow(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "A/C: ${bill.accountNumber}  •  Taxable ${CurrencyUtils.formatInr(bill.taxableAmountPaise, currencySymbol)}",
+                    text = "Code: ${bill.accountNumber}  •  Taxable ${CurrencyUtils.formatInr(bill.taxableAmountPaise, currencySymbol)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

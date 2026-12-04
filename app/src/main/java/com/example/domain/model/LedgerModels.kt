@@ -139,7 +139,7 @@ enum class ExcelExportType(val title: String, val subtitle: String) {
     ALL_TRANSACTIONS("All Transactions", "Full Account Ledger (8 columns + summary)"),
     FILTERED_TRANSACTIONS("Date-Filtered Transactions", "Transactions in selected date range"),
     DAILY_SUMMARIES("Daily Summaries", "Date-wise billing and GST breakdown"),
-    ACCOUNT_SUMMARIES("Account-Wise Summaries", "Account totals and billing share %")
+    ACCOUNT_SUMMARIES("Code-Wise Summaries", "Code totals and billing share %")
 }
 
 data class BackupPreview(

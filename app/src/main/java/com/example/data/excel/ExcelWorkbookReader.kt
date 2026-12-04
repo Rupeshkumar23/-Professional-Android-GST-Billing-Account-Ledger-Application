@@ -317,13 +317,13 @@ class ExcelWorkbookReader {
         }
 
         for ((rowNum, cells) in dataRows) {
-            val rawSno = cells[colMap.snoCol]?.trim().orEmpty()
+            val rawSno = cells[colMap.billNoCol]?.trim().orEmpty()
             val rawDate = cells[colMap.dateCol]?.trim().orEmpty()
-            val rawName = cells[colMap.nameCol]?.trim().orEmpty()
-            val rawAccount = cells[colMap.accountCol]?.trim().orEmpty()
-            val rawAmount1 = cells[colMap.amount1Col]?.trim().orEmpty()
-            val rawAmount2 = cells[colMap.amount2Col]?.trim().orEmpty()
-            val rawAmount3 = cells[colMap.amount3Col]?.trim().orEmpty()
+            val rawName = cells[colMap.buyerNameCol]?.trim().orEmpty()
+            val rawAccount = cells[colMap.codeCol]?.trim().orEmpty()
+            val rawAmount1 = cells[colMap.taxableCol]?.trim().orEmpty()
+            val rawCgst = cells[colMap.cgstCol]?.trim().orEmpty()
+            val rawSgst = cells[colMap.sgstCol]?.trim().orEmpty()
             val rawTotal = cells[colMap.totalCol]?.trim().orEmpty()
 
             if (isBlankRow(rawSno, rawDate, rawName, rawAccount, rawAmount1, rawTotal)) {
@@ -340,7 +340,7 @@ class ExcelWorkbookReader {
                 invalidRows.add(
                     InvalidExcelRow(
                         rowNumber = rowNum,
-                        reason = "Invalid serial number '$rawSno'",
+                        reason = "Invalid Bill No '$rawSno'",
                         rawPreview = "$rawSno | $rawDate | $rawName"
                     )
                 )
@@ -357,8 +357,8 @@ class ExcelWorkbookReader {
                 invalidRows.add(
                     InvalidExcelRow(
                         rowNumber = rowNum,
-                        reason = "Invalid date '$rawDate' (expected DD.MM.YYYY)",
-                        rawPreview = "S.No $serialNumber | $rawDate | $rawName"
+                        reason = "Invalid Date '$rawDate' (expected DD.MM.YYYY)",
+                        rawPreview = "Bill No $serialNumber | $rawDate | $rawName"
                     )
                 )
                 continue
@@ -368,8 +368,8 @@ class ExcelWorkbookReader {
                 invalidRows.add(
                     InvalidExcelRow(
                         rowNumber = rowNum,
-                        reason = "Customer name is empty",
-                        rawPreview = "S.No $serialNumber | $rawDate"
+                        reason = "Buyer's Name is empty",
+                        rawPreview = "Bill No $serialNumber | $rawDate"
                     )
                 )
                 continue
@@ -380,24 +380,24 @@ class ExcelWorkbookReader {
                 invalidRows.add(
                     InvalidExcelRow(
                         rowNumber = rowNum,
-                        reason = "Account number is empty",
-                        rawPreview = "S.No $serialNumber | $rawName"
+                        reason = "Code is empty",
+                        rawPreview = "Bill No $serialNumber | $rawName"
                     )
                 )
                 continue
             }
 
             val taxablePaise = CurrencyUtils.parseToPaiseOrNull(rawAmount1)
-            val sgstPaise = CurrencyUtils.parseToPaiseOrNull(rawAmount2)
-            val cgstPaise = CurrencyUtils.parseToPaiseOrNull(rawAmount3)
+            val cgstPaise = CurrencyUtils.parseToPaiseOrNull(rawCgst)
+            val sgstPaise = CurrencyUtils.parseToPaiseOrNull(rawSgst)
             val grandPaise = CurrencyUtils.parseToPaiseOrNull(rawTotal)
 
-            if (taxablePaise == null || sgstPaise == null || cgstPaise == null || grandPaise == null) {
+            if (taxablePaise == null || cgstPaise == null || sgstPaise == null || grandPaise == null) {
                 invalidRows.add(
                     InvalidExcelRow(
                         rowNumber = rowNum,
                         reason = "Invalid numeric amount(s)",
-                        rawPreview = "S.No $serialNumber | A1=$rawAmount1, A2=$rawAmount2, A3=$rawAmount3, Tot=$rawTotal"
+                        rawPreview = "Bill No $serialNumber | Taxable=$rawAmount1, CGST=$rawCgst, SGST=$rawSgst, Total=$rawTotal"
                     )
                 )
                 continue
@@ -437,35 +437,66 @@ class ExcelWorkbookReader {
     }
 
     private data class ColumnMapping(
-        val snoCol: Int = 0,
+        val billNoCol: Int = 0,
         val dateCol: Int = 1,
-        val nameCol: Int = 2,
-        val accountCol: Int = 3,
-        val amount1Col: Int = 4,
-        val amount2Col: Int = 5,
-        val amount3Col: Int = 6,
+        val buyerNameCol: Int = 2,
+        val codeCol: Int = 3,
+        val taxableCol: Int = 4,
+        val cgstCol: Int = 5,
+        val sgstCol: Int = 6,
         val totalCol: Int = 7
     )
 
     private fun detectHeaderRow(rawRows: List<Pair<Int, Map<Int, String>>>): Pair<Int, ColumnMapping> {
         for (i in 0 until minOf(10, rawRows.size)) {
             val cells = rawRows[i].second
-            val normalized = cells.mapValues { it.value.lowercase().replace(".", "").replace("_", " ").trim() }
-            val hasSno = normalized.values.any { it == "s no" || it == "sno" || it == "serial no" || it == "serial number" }
+            val normalized = cells.mapValues {
+                it.value.lowercase()
+                    .replace(".", "")
+                    .replace("_", " ")
+                    .replace("'", "")
+                    .trim()
+            }
+            val hasBillOrSno = normalized.values.any {
+                it == "bill no" || it == "billno" || it == "bill number" ||
+                    it == "s no" || it == "sno" || it == "serial no" || it == "serial number"
+            }
             val hasDate = normalized.values.any { it.contains("date") }
             val hasTotal = normalized.values.any { it == "total" || it.contains("final") || it.contains("grand") }
-            if (hasSno || (hasDate && hasTotal)) {
+            if (hasBillOrSno || (hasDate && hasTotal)) {
                 fun findCol(defaultCol: Int, predicate: (String) -> Boolean): Int {
                     return normalized.entries.firstOrNull { predicate(it.value) }?.key ?: defaultCol
                 }
+                val hasExplicitCgst = normalized.values.any { it.contains("cgst") }
+                val hasExplicitSgst = normalized.values.any { it.contains("sgst") }
+
                 val mapping = ColumnMapping(
-                    snoCol = findCol(0) { it == "s no" || it == "sno" || it.contains("serial") },
+                    billNoCol = findCol(0) {
+                        it == "bill no" || it == "billno" || it.contains("bill no") ||
+                            it == "s no" || it == "sno" || it.contains("serial")
+                    },
                     dateCol = findCol(1) { it.contains("date") },
-                    nameCol = findCol(2) { it.contains("name") || it.contains("customer") },
-                    accountCol = findCol(3) { it.contains("account") || it.contains("acc") },
-                    amount1Col = findCol(4) { it.contains("amount 1") || it.contains("taxable") },
-                    amount2Col = findCol(5) { it.contains("amount 2") || it.contains("sgst") },
-                    amount3Col = findCol(6) { it.contains("amount 3") || it.contains("cgst") },
+                    buyerNameCol = findCol(2) {
+                        it.contains("buyer") || it.contains("name") || it.contains("customer")
+                    },
+                    codeCol = findCol(3) {
+                        it == "code" || it.contains("code") || it.contains("account") || it.contains("acc")
+                    },
+                    taxableCol = findCol(4) { it.contains("taxable") || it.contains("amount 1") },
+                    cgstCol = if (hasExplicitCgst) {
+                        findCol(5) { it.contains("cgst") }
+                    } else if (normalized.values.any { it.contains("amount 3") }) {
+                        findCol(6) { it.contains("amount 3") }
+                    } else {
+                        5
+                    },
+                    sgstCol = if (hasExplicitSgst) {
+                        findCol(6) { it.contains("sgst") }
+                    } else if (normalized.values.any { it.contains("amount 2") }) {
+                        findCol(5) { it.contains("amount 2") }
+                    } else {
+                        6
+                    },
                     totalCol = findCol(7) { it == "total" || it.contains("grand total") || it.contains("final") }
                 )
                 return i to mapping

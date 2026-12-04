@@ -162,7 +162,7 @@ fun SettingsScreen(
                         Text("Excel Import & Export (.xlsx)", style = MaterialTheme.typography.titleMedium)
                     }
                     Text(
-                        text = "Import your Account Ledger workbook (preserving Tamil names & serials) or export reports.",
+                        text = "Import your Account Ledger workbook (preserving Tamil Buyer's Names & Bill Nos) or export reports.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -321,17 +321,6 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         OutlinedTextField(
-                            value = sgstInput,
-                            onValueChange = { sgstInput = it },
-                            label = { Text("Default SGST %") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            suffix = { Text("%") },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("settings_sgst_input")
-                        )
-                        OutlinedTextField(
                             value = cgstInput,
                             onValueChange = { cgstInput = it },
                             label = { Text("Default CGST %") },
@@ -341,6 +330,17 @@ fun SettingsScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("settings_cgst_input")
+                        )
+                        OutlinedTextField(
+                            value = sgstInput,
+                            onValueChange = { sgstInput = it },
+                            label = { Text("Default SGST %") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            suffix = { Text("%") },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("settings_sgst_input")
                         )
                     }
                 }
@@ -373,7 +373,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Show Account Number on PDF", style = MaterialTheme.typography.bodyMedium)
+                        Text("Show Code on PDF", style = MaterialTheme.typography.bodyMedium)
                         Switch(checked = showAccount, onCheckedChange = { showAccount = it })
                     }
                     Row(
@@ -381,7 +381,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Show Serial Number on PDF", style = MaterialTheme.typography.bodyMedium)
+                        Text("Show Bill No on PDF", style = MaterialTheme.typography.bodyMedium)
                         Switch(checked = showSerial, onCheckedChange = { showSerial = it })
                     }
                 }
@@ -483,7 +483,7 @@ private fun ExcelImportPreviewDialog(
                             color = EmeraldAccent
                         )
                         Text(
-                            text = "Duplicate Serials Skipped: ${preview.duplicateSerialNumbers.size}",
+                            text = "Duplicate Bill Nos Skipped: ${preview.duplicateSerialNumbers.size}",
                             style = MaterialTheme.typography.bodySmall
                         )
                         Text(
@@ -502,15 +502,15 @@ private fun ExcelImportPreviewDialog(
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("Recalculated Import Totals:", style = MaterialTheme.typography.labelMedium)
                         Text(
-                            text = "Taxable: ${CurrencyUtils.formatInr(preview.previewTaxablePaise, currencySymbol)}",
+                            text = "Taxable Amount: ${CurrencyUtils.formatInr(preview.previewTaxablePaise, currencySymbol)}",
                             style = MonoFinancialStyle.copy(fontSize = 12.sp)
                         )
                         Text(
-                            text = "SGST: ${CurrencyUtils.formatInr(preview.previewSgstPaise, currencySymbol)}  |  CGST: ${CurrencyUtils.formatInr(preview.previewCgstPaise, currencySymbol)}",
+                            text = "CGST: ${CurrencyUtils.formatInr(preview.previewCgstPaise, currencySymbol)}  |  SGST: ${CurrencyUtils.formatInr(preview.previewSgstPaise, currencySymbol)}",
                             style = MonoFinancialStyle.copy(fontSize = 12.sp)
                         )
                         Text(
-                            text = "Grand Total: ${CurrencyUtils.formatInr(preview.previewGrandTotalPaise, currencySymbol)}",
+                            text = "Total: ${CurrencyUtils.formatInr(preview.previewGrandTotalPaise, currencySymbol)}",
                             style = MonoFinancialStyle.copy(fontSize = 14.sp),
                             color = MaterialTheme.colorScheme.primary
                         )

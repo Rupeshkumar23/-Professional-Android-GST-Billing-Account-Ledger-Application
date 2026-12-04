@@ -387,7 +387,7 @@ fun BillDetailSheet(
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
-                            text = "S.No: ${bill.serialNumber}  •  ${DateUtils.isoToDisplay(bill.billingDateIso)}",
+                            text = "Bill No: ${bill.serialNumber}  •  ${DateUtils.isoToDisplay(bill.billingDateIso)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -404,7 +404,7 @@ fun BillDetailSheet(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Account No: ${bill.accountNumber}",
+                    text = "Code: ${bill.accountNumber}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -427,16 +427,16 @@ fun BillDetailSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     BreakdownRow(
-                        label = "Taxable Amount (Amount 1)",
+                        label = "Taxable Amount",
                         value = CurrencyUtils.formatInr(bill.taxableAmountPaise, currencySymbol)
-                    )
-                    BreakdownRow(
-                        label = "SGST (${CurrencyUtils.bpsToDisplayPercent(bill.sgstRateBps)})",
-                        value = CurrencyUtils.formatInr(bill.sgstAmountPaise, currencySymbol)
                     )
                     BreakdownRow(
                         label = "CGST (${CurrencyUtils.bpsToDisplayPercent(bill.cgstRateBps)})",
                         value = CurrencyUtils.formatInr(bill.cgstAmountPaise, currencySymbol)
+                    )
+                    BreakdownRow(
+                        label = "SGST (${CurrencyUtils.bpsToDisplayPercent(bill.sgstRateBps)})",
+                        value = CurrencyUtils.formatInr(bill.sgstAmountPaise, currencySymbol)
                     )
                     HorizontalDivider()
                     Row(
@@ -445,7 +445,7 @@ fun BillDetailSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Grand Total",
+                            text = "Total",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
